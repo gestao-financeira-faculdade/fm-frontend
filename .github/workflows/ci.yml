@@ -4,6 +4,16 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_call:
+    inputs:
+      base-href:
+        description: Base href used by the Angular build (e.g. /fm-frontend/ for GitHub Pages).
+        type: string
+        default: /
+      artifact-name:
+        description: When set, the build output is uploaded as an artifact with this name.
+        type: string
+        default: ''
 
 jobs:
   build:
@@ -25,6 +35,14 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Restore Angular build cache
+        uses: actions/cache@v4
+        with:
+          path: .angular/cache
+          key: angular-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: |
+            angular-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+
       - name: Check API contract
         run: pnpm contract:check
 
@@ -32,4 +50,15 @@ jobs:
         run: pnpm test --ci
 
       - name: Build application
-        run: pnpm build
+        run: pnpm build --base-href "$BASE_HREF"
+        env:
+          BASE_HREF: ${{ inputs.base-href || '/' }}
+
+      - name: Upload build output
+        if: ${{ inputs.artifact-name != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: dist/gestao-financeira-pwa/browser
+          if-no-files-found: error
+          retention-days: 1
