@@ -8,7 +8,7 @@
   <app-page-header [titulo]="l.description" [subtitulo]="tipoLabel[l.entryType] + ' · vencimento ' + (l.dueDate | date: 'dd/MM/yyyy')">
     <app-status-lancamento-tag [status]="l.status" />
     @if (podeCancelar()) {
-      <p-button label="Cancelar" icon="pi pi-times" severity="danger" [outlined]="true" (onClick)="dialogCancelamento.set(true)" />
+      <p-button label="Cancelar lançamento" icon="pi pi-times" severity="danger" [outlined]="true" (onClick)="dialogCancelamento.set(true)" />
     }
     @if (podeLiquidar()) {
       <p-button label="Liquidar" icon="pi pi-check" severity="success" (onClick)="dialogLiquidacao.set(true)" />
@@ -66,7 +66,8 @@
               <dd class="m-0">
                 {{ l.categoryName || categoria()?.name || '—' }}
                 @if (categoria()?.requiresAttachmentAlways) {
-                  <i class="pi pi-paperclip ml-1 text-alerta" pTooltip="Categoria exige comprovante sempre"></i>
+                  <i class="pi pi-paperclip ml-1 text-alerta" aria-hidden="true" pTooltip="Categoria exige comprovante sempre"></i>
+                  <span class="sr-only">(exige comprovante sempre)</span>
                 }
               </dd>
             </div>

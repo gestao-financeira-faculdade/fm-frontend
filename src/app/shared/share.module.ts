@@ -17,7 +17,6 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
 import { MenuModule } from 'primeng/menu';
 import { MessageModule } from 'primeng/message';
-import { PasswordModule } from 'primeng/password';
 import { ProgressBarModule } from 'primeng/progressbar';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { SelectModule } from 'primeng/select';
@@ -32,6 +31,8 @@ import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { TooltipModule } from 'primeng/tooltip';
 import { TreeTableModule } from 'primeng/treetable';
 
+import { CampoAcessivelDirective } from '../directives/campo-acessivel.directive';
+import { FocoPrimeiroInvalidoDirective } from '../directives/foco-primeiro-invalido.directive';
 import { PermissaoDirective } from '../directives/permissao.directive';
 import { CpfCnpjPipe } from '../pipes/cpf-cnpj.pipe';
 import { MoedaPipe } from '../pipes/moeda.pipe';
@@ -60,7 +61,6 @@ const PRIMENG = [
   InputTextModule,
   MenuModule,
   MessageModule,
-  PasswordModule,
   ProgressBarModule,
   ProgressSpinnerModule,
   SelectButtonModule,
@@ -83,6 +83,8 @@ const DECLARACOES = [
   ConeIncertezaChartComponent,
   EstadoDiffComponent,
   PermissaoDirective,
+  CampoAcessivelDirective,
+  FocoPrimeiroInvalidoDirective,
   MoedaPipe,
   CpfCnpjPipe,
   TamanhoArquivoPipe,

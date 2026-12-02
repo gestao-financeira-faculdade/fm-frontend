@@ -38,14 +38,31 @@ body {
   margin-bottom: 0.375rem;
   font-size: 0.875rem;
   font-weight: 500;
-  color: var(--p-text-muted-color);
+  color: var(--p-slate-700);
 }
 
 .campo-erro {
   display: block;
   margin-top: 0.25rem;
-  font-size: 0.75rem;
-  color: var(--p-red-600);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  color: var(--p-red-700);
+}
+
+.legenda-obrigatorio {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--p-slate-600);
+}
+
+.campo-invalido.p-inputtext,
+.campo-invalido .p-inputtext,
+.campo-invalido.p-textarea,
+.campo-invalido .p-select,
+.campo-invalido .p-inputnumber-input,
+.campo-invalido .p-datepicker-input {
+  border-color: var(--p-red-600);
 }
 
 /* Timeline do histórico: sem a coluna "opposite" à esquerda */
