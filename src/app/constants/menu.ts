@@ -1,5 +1,6 @@
 import { Role } from '../enums/role.enum';
 import { AUDITORIA_PERMISSOES } from '../pages/auditoria/auditoria-permissoes';
+import { CADASTROS_PERMISSOES } from '../pages/cadastros/cadastros-permissoes';
 
 export interface ItemMenu {
   label: string;
@@ -28,6 +29,12 @@ export const MENU_PRINCIPAL: GrupoMenu[] = [
       { label: 'Contas financeiras', icone: 'pi pi-building-columns', rota: '/cadastros/contas' },
       { label: 'Categorias', icone: 'pi pi-tags', rota: '/cadastros/categorias' },
       { label: 'Contrapartes', icone: 'pi pi-users', rota: '/cadastros/contrapartes' },
+      {
+        label: 'Usuários',
+        icone: 'pi pi-id-card',
+        rota: '/cadastros/usuarios',
+        roles: CADASTROS_PERMISSOES.gerenciarUsuarios,
+      },
     ],
   },
   {

@@ -5,6 +5,7 @@ export enum TipoEntidade {
   FINANCIAL_ACCOUNT = 'FINANCIAL_ACCOUNT',
   CATEGORY = 'CATEGORY',
   COUNTERPARTY = 'COUNTERPARTY',
+  USER = 'USER',
 }
 
 export const TIPO_ENTIDADE_LABEL: Record<string, string> = {
@@ -12,6 +13,7 @@ export const TIPO_ENTIDADE_LABEL: Record<string, string> = {
   [TipoEntidade.FINANCIAL_ACCOUNT]: 'Conta financeira',
   [TipoEntidade.CATEGORY]: 'Categoria',
   [TipoEntidade.COUNTERPARTY]: 'Contraparte',
+  [TipoEntidade.USER]: 'Usuário',
 };
 
 export const TIPO_ENTIDADE_OPCOES: Opcao<TipoEntidade>[] = Object.values(TipoEntidade).map((value) => ({

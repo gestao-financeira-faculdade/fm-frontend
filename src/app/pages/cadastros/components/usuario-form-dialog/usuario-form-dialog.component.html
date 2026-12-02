@@ -1,0 +1,99 @@
+<p-dialog
+  header="Novo usuário"
+  [visible]="visivel()"
+  (visibleChange)="visivel.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{ width: '34rem' }"
+  [breakpoints]="{ '640px': '95vw' }"
+>
+  <form #formulario [formGroup]="form" id="form-usuario" (ngSubmit)="salvar()" class="space-y-4">
+    <p class="legenda-obrigatorio">* Campos obrigatórios</p>
+
+    <div>
+      <label for="usr-nome" class="campo-rotulo">Nome completo *</label>
+      <input pInputText id="usr-nome" formControlName="fullName" maxlength="150" autocomplete="off" class="w-full" />
+      @if (form.controls.fullName.touched && form.controls.fullName.invalid) {
+        <small class="campo-erro">Informe o nome completo.</small>
+      }
+    </div>
+
+    <div>
+      <label for="usr-email" class="campo-rotulo">E-mail corporativo *</label>
+      <input
+        pInputText
+        id="usr-email"
+        type="email"
+        formControlName="email"
+        maxlength="255"
+        autocomplete="off"
+        placeholder="nome@empresa.com"
+        class="w-full"
+      />
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <small class="campo-erro">Informe um e-mail válido.</small>
+      } @else if (emailEmUso() === form.controls.email.value.trim().toLowerCase()) {
+        <small class="campo-erro" role="alert">Já existe um usuário com este e-mail.</small>
+      }
+    </div>
+
+    <div>
+      <label for="usr-senha" class="campo-rotulo">Senha inicial *</label>
+      <div class="relative">
+        <input
+          pInputText
+          id="usr-senha"
+          [type]="senhaVisivel() ? 'text' : 'password'"
+          formControlName="password"
+          autocomplete="new-password"
+          [attr.maxlength]="senhaMaximo"
+          aria-describedby="usr-senha-ajuda"
+          class="w-full !pr-12"
+        />
+        <button
+          type="button"
+          class="absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center rounded-r-md border-0 bg-transparent text-slate-600 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-marca-600"
+          [attr.aria-label]="senhaVisivel() ? 'Ocultar senha' : 'Mostrar senha'"
+          [attr.aria-pressed]="senhaVisivel()"
+          aria-controls="usr-senha"
+          (click)="senhaVisivel.set(!senhaVisivel())"
+        >
+          <i [class]="senhaVisivel() ? 'pi pi-eye-slash' : 'pi pi-eye'" aria-hidden="true"></i>
+        </button>
+      </div>
+      <small id="usr-senha-ajuda" class="mt-1 block text-xs text-slate-600">
+        De {{ senhaMinimo }} a {{ senhaMaximo }} caracteres, com ao menos uma letra e um número. Envie a senha à pessoa
+        por um canal seguro.
+      </small>
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+        <small class="campo-erro">
+          @if (form.controls.password.hasError('required')) {
+            Informe a senha inicial.
+          } @else if (form.controls.password.hasError('minlength')) {
+            A senha precisa de ao menos {{ senhaMinimo }} caracteres.
+          } @else {
+            A senha precisa ter ao menos uma letra e um número.
+          }
+        </small>
+      }
+    </div>
+
+    <div>
+      <span id="usr-perfil-rotulo" class="campo-rotulo">Perfil *</span>
+      <p-selectbutton
+        formControlName="role"
+        [options]="perfis"
+        optionLabel="label"
+        optionValue="value"
+        [allowEmpty]="false"
+        ariaLabelledBy="usr-perfil-rotulo"
+      />
+      <small class="mt-1 block text-xs text-slate-600">{{ descricaoPerfil[form.controls.role.value] }}</small>
+    </div>
+  </form>
+
+  <ng-template #footer>
+    <p-button label="Voltar" severity="secondary" [text]="true" (onClick)="visivel.set(false)" />
+    <p-button label="Criar usuário" icon="pi pi-user-plus" (onClick)="formulario.requestSubmit()" [loading]="salvando()" />
+  </ng-template>
+</p-dialog>

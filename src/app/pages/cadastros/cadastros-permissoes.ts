@@ -5,4 +5,5 @@ export const CADASTROS_PERMISSOES = {
   criarConta: [Role.ADMIN],
   criarCategoria: [Role.ADMIN],
   criarContraparte: [Role.ADMIN, Role.ANALISTA],
+  gerenciarUsuarios: [Role.ADMIN],
 } as const satisfies Record<string, readonly Role[]>;

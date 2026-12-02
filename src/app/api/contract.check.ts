@@ -1,8 +1,9 @@
 import type { TokenResponse, UsuarioResumo, LoginRequest, RefreshRequest } from '../interfaces/auth.interface';
 import type { RegistroAuditoria } from '../pages/auditoria/interfaces/auditoria.interface';
-import type { Categoria, CategoriaRequest } from '../pages/cadastros/interfaces/categoria.interface';
-import type { ContaFinanceira, ContaFinanceiraRequest } from '../pages/cadastros/interfaces/conta.interface';
-import type { Contraparte, ContraparteRequest } from '../pages/cadastros/interfaces/contraparte.interface';
+import type { Categoria, CategoriaPatch, CategoriaRequest } from '../pages/cadastros/interfaces/categoria.interface';
+import type { ContaFinanceira, ContaFinanceiraPatch, ContaFinanceiraRequest } from '../pages/cadastros/interfaces/conta.interface';
+import type { Contraparte, ContrapartePatch, ContraparteRequest } from '../pages/cadastros/interfaces/contraparte.interface';
+import type { UsuarioRequest } from '../pages/cadastros/interfaces/usuario.interface';
 import type { ConeIncertezaResponse, ConeProjetado, KpiExecutivo } from '../pages/dashboard/interfaces/dashboard.interface';
 import type { Anexo } from '../pages/lancamentos/interfaces/anexo.interface';
 import type { Lancamento, LancamentoRequest, LancamentoResumo, NoDesdobramento } from '../pages/lancamentos/interfaces/lancamento.interface';
@@ -66,6 +67,10 @@ export const contratoDeRequisicoes: {
   conta: SemCamposForaDoContrato<ContaFinanceiraRequest, Esquema['CreateFinancialAccountRequest']>;
   contraparte: SemCamposForaDoContrato<ContraparteRequest, Esquema['CreateCounterpartyRequest']>;
   simulacao: SemCamposForaDoContrato<SimulacaoRequest, Esquema['RunSimulationRequest']>;
+  usuario: SemCamposForaDoContrato<UsuarioRequest, Esquema['CreateUserRequest']>;
+  alteracaoConta: SemCamposForaDoContrato<ContaFinanceiraPatch, Esquema['PatchFinancialAccountRequest']>;
+  alteracaoCategoria: SemCamposForaDoContrato<CategoriaPatch, Esquema['PatchCategoryRequest']>;
+  alteracaoContraparte: SemCamposForaDoContrato<ContrapartePatch, Esquema['PatchCounterpartyRequest']>;
 } = {
   login: true,
   refresh: true,
@@ -75,4 +80,8 @@ export const contratoDeRequisicoes: {
   conta: true,
   contraparte: true,
   simulacao: true,
+  usuario: true,
+  alteracaoConta: true,
+  alteracaoCategoria: true,
+  alteracaoContraparte: true,
 };
