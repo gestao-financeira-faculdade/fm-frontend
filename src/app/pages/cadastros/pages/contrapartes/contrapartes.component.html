@@ -3,7 +3,7 @@
     *appPermissao="permissoes.criarContraparte"
     label="Nova contraparte"
     icon="pi pi-plus"
-    (onClick)="dialogAberto.set(true)"
+    (onClick)="novo()"
   />
 </app-page-header>
 
@@ -26,6 +26,7 @@
           <p-inputicon styleClass="pi pi-search" />
           <input
             pInputText
+            aria-label="Buscar contrapartes por nome ou documento"
             type="text"
             placeholder="Nome ou documento"
             (input)="dt.filterGlobal($any($event.target).value, 'contains')"
@@ -40,6 +41,7 @@
         <th>CPF / CNPJ</th>
         <th pSortableColumn="counterpartyType">Tipo <p-sortIcon field="counterpartyType" /></th>
         <th>Situação</th>
+        <th class="w-28"><span class="sr-only">Ações</span></th>
       </tr>
     </ng-template>
     <ng-template #body let-cp>
@@ -51,11 +53,33 @@
         <td>
           <p-tag [value]="cp.active === false ? 'Inativa' : 'Ativa'" [severity]="cp.active === false ? 'secondary' : 'success'" />
         </td>
+        <td class="whitespace-nowrap text-right">
+          <ng-container *appPermissao="permissoes.criarContraparte">
+            <p-button
+              icon="pi pi-pencil"
+              [text]="true"
+              [rounded]="true"
+              severity="secondary"
+              [ariaLabel]="'Editar ' + cp.legalName"
+              pTooltip="Editar"
+              (onClick)="editar(cp)"
+            />
+            <p-button
+              [icon]="cp.active === false ? 'pi pi-replay' : 'pi pi-ban'"
+              [text]="true"
+              [rounded]="true"
+              [severity]="cp.active === false ? 'success' : 'danger'"
+              [ariaLabel]="(cp.active === false ? 'Reativar ' : 'Desativar ') + cp.legalName"
+              [pTooltip]="cp.active === false ? 'Reativar' : 'Desativar'"
+              (onClick)="alternarSituacao(cp)"
+            />
+          </ng-container>
+        </td>
       </tr>
     </ng-template>
     <ng-template #emptymessage>
       <tr>
-        <td colspan="5">@if (contrapartes().length) {
+        <td colspan="6">@if (contrapartes().length) {
             <app-empty-state icone="pi pi-search" titulo="Nenhuma contraparte corresponde à busca" mensagem="Revise o termo pesquisado." />
           } @else {
             <app-empty-state icone="pi pi-users" titulo="Nenhuma contraparte cadastrada" />
@@ -65,4 +89,4 @@
   </p-table>
 </div>
 
-<app-contraparte-form-dialog [(visivel)]="dialogAberto" (salvo)="carregar()" />
+<app-contraparte-form-dialog [(visivel)]="dialogAberto" [contraparte]="emEdicao()" (salvo)="carregar()" />

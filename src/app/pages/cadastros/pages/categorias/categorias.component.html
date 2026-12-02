@@ -3,7 +3,7 @@
     *appPermissao="permissoes.criarCategoria"
     label="Nova categoria"
     icon="pi pi-plus"
-    (onClick)="dialogAberto.set(true)"
+    (onClick)="novo()"
   />
 </app-page-header>
 
@@ -22,7 +22,7 @@
       <div class="flex justify-end">
         <p-iconfield>
           <p-inputicon styleClass="pi pi-search" />
-          <input pInputText type="text" placeholder="Buscar" (input)="dt.filterGlobal($any($event.target).value, 'contains')" />
+          <input pInputText aria-label="Buscar categorias" type="text" placeholder="Buscar" (input)="dt.filterGlobal($any($event.target).value, 'contains')" />
         </p-iconfield>
       </div>
     </ng-template>
@@ -33,6 +33,7 @@
         <th>Comprovante obrigatório</th>
         <th>Custo fixo</th>
         <th>Situação</th>
+        <th class="w-28"><span class="sr-only">Ações</span></th>
       </tr>
     </ng-template>
     <ng-template #body let-cat>
@@ -43,7 +44,7 @@
         </td>
         <td>
           @if (cat.requiresAttachmentAlways) {
-            <i class="pi pi-paperclip text-alerta" pTooltip="Liquidação exige anexo fiscal"></i> Sim
+            <i class="pi pi-paperclip text-alerta" aria-hidden="true" pTooltip="Liquidação exige anexo fiscal"></i> Sim
           } @else {
             <span class="text-slate-400">Não</span>
           }
@@ -52,11 +53,33 @@
         <td>
           <p-tag [value]="cat.active === false ? 'Inativa' : 'Ativa'" [severity]="cat.active === false ? 'secondary' : 'success'" />
         </td>
+        <td class="whitespace-nowrap text-right">
+          <ng-container *appPermissao="permissoes.criarCategoria">
+            <p-button
+              icon="pi pi-pencil"
+              [text]="true"
+              [rounded]="true"
+              severity="secondary"
+              [ariaLabel]="'Editar ' + cat.name"
+              pTooltip="Editar"
+              (onClick)="editar(cat)"
+            />
+            <p-button
+              [icon]="cat.active === false ? 'pi pi-replay' : 'pi pi-ban'"
+              [text]="true"
+              [rounded]="true"
+              [severity]="cat.active === false ? 'success' : 'danger'"
+              [ariaLabel]="(cat.active === false ? 'Reativar ' : 'Desativar ') + cat.name"
+              [pTooltip]="cat.active === false ? 'Reativar' : 'Desativar'"
+              (onClick)="alternarSituacao(cat)"
+            />
+          </ng-container>
+        </td>
       </tr>
     </ng-template>
     <ng-template #emptymessage>
       <tr>
-        <td colspan="5">@if (categorias().length) {
+        <td colspan="6">@if (categorias().length) {
             <app-empty-state icone="pi pi-search" titulo="Nenhuma categoria corresponde à busca" mensagem="Revise o termo pesquisado." />
           } @else {
             <app-empty-state icone="pi pi-tags" titulo="Nenhuma categoria cadastrada" />
@@ -66,4 +89,4 @@
   </p-table>
 </div>
 
-<app-categoria-form-dialog [(visivel)]="dialogAberto" (salvo)="carregar()" />
+<app-categoria-form-dialog [(visivel)]="dialogAberto" [categoria]="emEdicao()" (salvo)="carregar()" />

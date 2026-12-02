@@ -1,8 +1,9 @@
-import { Component, effect, inject, model, output, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, model, output, signal, untracked } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 
 import { TIPO_CATEGORIA_OPCOES, TipoCategoria } from '../../../../enums/tipo-categoria.enum';
+import { naoVazioValidator } from '../../../../utils/form-validators';
 import { Categoria } from '../../interfaces/categoria.interface';
 import { CategoriaService } from '../../services/categoria.service';
 
@@ -17,13 +18,16 @@ export class CategoriaFormDialogComponent {
   private readonly messageService = inject(MessageService);
 
   readonly visivel = model(false);
+  readonly categoria = input<Categoria | null>(null);
   readonly salvo = output<Categoria>();
+
+  readonly edicao = computed(() => this.categoria() !== null);
 
   readonly salvando = signal(false);
   readonly tipos = TIPO_CATEGORIA_OPCOES;
 
   readonly form = this.fb.nonNullable.group({
-    name: ['', [Validators.required, Validators.maxLength(100)]],
+    name: ['', [Validators.required, naoVazioValidator(), Validators.maxLength(100)]],
     categoryType: [TipoCategoria.PAYABLE, Validators.required],
     requiresAttachmentAlways: [false],
     fixedCost: [false],
@@ -38,6 +42,12 @@ export class CategoriaFormDialogComponent {
 
   aoAbrir(): void {
     this.form.reset();
+    this.form.enable();
+    const categoria = this.categoria();
+    if (categoria) {
+      this.form.patchValue(categoria);
+      this.form.controls.categoryType.disable();
+    }
     this.salvando.set(false);
   }
 
@@ -47,9 +57,19 @@ export class CategoriaFormDialogComponent {
       return;
     }
     this.salvando.set(true);
-    this.categoriaService.criar(this.form.getRawValue()).subscribe({
+    const existente = this.categoria();
+    const valor = this.form.getRawValue();
+    const requisicao = existente
+      ? this.categoriaService.atualizar(existente.id, {
+          name: valor.name.trim(),
+          requiresAttachmentAlways: valor.requiresAttachmentAlways,
+          fixedCost: valor.fixedCost,
+        })
+      : this.categoriaService.criar(valor);
+    requisicao.subscribe({
       next: (categoria) => {
-        this.messageService.add({ severity: 'success', summary: 'Categoria criada', detail: categoria.name });
+        const summary = existente ? 'Categoria atualizada' : 'Categoria criada';
+        this.messageService.add({ severity: 'success', summary, detail: categoria.name });
         this.salvo.emit(categoria);
         this.visivel.set(false);
       },

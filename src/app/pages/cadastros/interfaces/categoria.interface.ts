@@ -15,3 +15,10 @@ export interface CategoriaRequest {
   requiresAttachmentAlways: boolean;
   fixedCost: boolean;
 }
+
+export interface CategoriaPatch {
+  name?: string;
+  requiresAttachmentAlways?: boolean;
+  fixedCost?: boolean;
+  active?: boolean;
+}

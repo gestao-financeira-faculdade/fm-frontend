@@ -1,4 +1,4 @@
-import { Component, effect, inject, model, output, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, model, output, signal, untracked } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { naoVazioValidator } from '../../../../utils/form-validators';
 import { MessageService } from 'primeng/api';
@@ -19,7 +19,10 @@ export class ContaFormDialogComponent {
   private readonly messageService = inject(MessageService);
 
   readonly visivel = model(false);
+  readonly conta = input<ContaFinanceira | null>(null);
   readonly salvo = output<ContaFinanceira>();
+
+  readonly edicao = computed(() => this.conta() !== null);
 
   readonly salvando = signal(false);
   readonly tiposConta = TIPO_CONTA_OPCOES;
@@ -41,6 +44,19 @@ export class ContaFormDialogComponent {
 
   aoAbrir(): void {
     this.form.reset();
+    this.form.enable();
+    const conta = this.conta();
+    if (conta) {
+      this.form.patchValue({
+        name: conta.name,
+        accountType: conta.accountType as TipoConta,
+        initialBalance: conta.initialBalance,
+        currency: conta.currency,
+      });
+      this.form.controls.accountType.disable();
+      this.form.controls.initialBalance.disable();
+      this.form.controls.currency.disable();
+    }
     this.salvando.set(false);
   }
 
@@ -50,9 +66,14 @@ export class ContaFormDialogComponent {
       return;
     }
     this.salvando.set(true);
-    this.contaService.criar(this.form.getRawValue()).subscribe({
+    const existente = this.conta();
+    const requisicao = existente
+      ? this.contaService.atualizar(existente.id, { name: this.form.controls.name.value.trim() })
+      : this.contaService.criar(this.form.getRawValue());
+    requisicao.subscribe({
       next: (conta) => {
-        this.messageService.add({ severity: 'success', summary: 'Conta criada', detail: conta.name });
+        const summary = existente ? 'Conta atualizada' : 'Conta criada';
+        this.messageService.add({ severity: 'success', summary, detail: conta.name });
         this.salvo.emit(conta);
         this.visivel.set(false);
       },

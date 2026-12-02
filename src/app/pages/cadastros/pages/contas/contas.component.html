@@ -1,5 +1,5 @@
 <app-page-header titulo="Contas financeiras" subtitulo="Contas bancárias e livros-razão operacionais" icone="pi pi-building-columns">
-  <p-button *appPermissao="permissoes.criarConta" label="Nova conta" icon="pi pi-plus" (onClick)="dialogAberto.set(true)" />
+  <p-button *appPermissao="permissoes.criarConta" label="Nova conta" icon="pi pi-plus" (onClick)="novo()" />
 </app-page-header>
 
 <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
@@ -17,7 +17,7 @@
       <div class="flex justify-end">
         <p-iconfield>
           <p-inputicon styleClass="pi pi-search" />
-          <input pInputText type="text" placeholder="Buscar" (input)="dt.filterGlobal($any($event.target).value, 'contains')" />
+          <input pInputText aria-label="Buscar contas" type="text" placeholder="Buscar" (input)="dt.filterGlobal($any($event.target).value, 'contains')" />
         </p-iconfield>
       </div>
     </ng-template>
@@ -29,6 +29,7 @@
         <th class="text-right">Saldo atual</th>
         <th>Moeda</th>
         <th>Situação</th>
+        <th class="w-28"><span class="sr-only">Ações</span></th>
       </tr>
     </ng-template>
     <ng-template #body let-conta>
@@ -41,11 +42,33 @@
         <td>
           <p-tag [value]="conta.active === false ? 'Inativa' : 'Ativa'" [severity]="conta.active === false ? 'secondary' : 'success'" />
         </td>
+        <td class="whitespace-nowrap text-right">
+          <ng-container *appPermissao="permissoes.criarConta">
+            <p-button
+              icon="pi pi-pencil"
+              [text]="true"
+              [rounded]="true"
+              severity="secondary"
+              [ariaLabel]="'Editar ' + conta.name"
+              pTooltip="Editar"
+              (onClick)="editar(conta)"
+            />
+            <p-button
+              [icon]="conta.active === false ? 'pi pi-replay' : 'pi pi-ban'"
+              [text]="true"
+              [rounded]="true"
+              [severity]="conta.active === false ? 'success' : 'danger'"
+              [ariaLabel]="(conta.active === false ? 'Reativar ' : 'Desativar ') + conta.name"
+              [pTooltip]="conta.active === false ? 'Reativar' : 'Desativar'"
+              (onClick)="alternarSituacao(conta)"
+            />
+          </ng-container>
+        </td>
       </tr>
     </ng-template>
     <ng-template #emptymessage>
       <tr>
-        <td colspan="6">
+        <td colspan="7">
           @if (contas().length) {
             <app-empty-state icone="pi pi-search" titulo="Nenhuma conta corresponde à busca" mensagem="Revise o termo pesquisado." />
           } @else {
@@ -57,4 +80,4 @@
   </p-table>
 </div>
 
-<app-conta-form-dialog [(visivel)]="dialogAberto" (salvo)="carregar()" />
+<app-conta-form-dialog [(visivel)]="dialogAberto" [conta]="emEdicao()" (salvo)="carregar()" />
