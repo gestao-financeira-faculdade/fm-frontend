@@ -1,4 +1,4 @@
-import { Component, effect, inject, model, output, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, model, output, signal, untracked } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 
@@ -19,7 +19,10 @@ export class ContraparteFormDialogComponent {
   private readonly messageService = inject(MessageService);
 
   readonly visivel = model(false);
+  readonly contraparte = input<Contraparte | null>(null);
   readonly salvo = output<Contraparte>();
+
+  readonly edicao = computed(() => this.contraparte() !== null);
 
   readonly salvando = signal(false);
   readonly tipos = TIPO_CONTRAPARTE_OPCOES;
@@ -40,6 +43,18 @@ export class ContraparteFormDialogComponent {
 
   aoAbrir(): void {
     this.form.reset();
+    this.form.enable();
+    const contraparte = this.contraparte();
+    if (contraparte) {
+      this.form.patchValue({
+        legalName: contraparte.legalName,
+        tradeName: contraparte.tradeName ?? '',
+        taxId: formatarCpfCnpj(contraparte.taxId ?? ''),
+        counterpartyType: contraparte.counterpartyType as TipoContraparte,
+      });
+      this.form.controls.taxId.disable();
+      this.form.controls.counterpartyType.disable();
+    }
     this.salvando.set(false);
   }
 
@@ -55,15 +70,22 @@ export class ContraparteFormDialogComponent {
     }
     this.salvando.set(true);
     const valor = this.form.getRawValue();
-    this.contraparteService
-      .criar({ ...valor, tradeName: valor.tradeName || undefined, taxId: somenteDigitos(valor.taxId) || undefined })
-      .subscribe({
-        next: (contraparte) => {
-          this.messageService.add({ severity: 'success', summary: 'Contraparte cadastrada', detail: contraparte.legalName });
-          this.salvo.emit(contraparte);
-          this.visivel.set(false);
-        },
-        error: () => this.salvando.set(false),
-      });
+    const existente = this.contraparte();
+    const requisicao = existente
+      ? this.contraparteService.atualizar(existente.id, { legalName: valor.legalName.trim(), tradeName: valor.tradeName.trim() })
+      : this.contraparteService.criar({
+          ...valor,
+          tradeName: valor.tradeName || undefined,
+          taxId: somenteDigitos(valor.taxId) || undefined,
+        });
+    requisicao.subscribe({
+      next: (contraparte) => {
+        const summary = existente ? 'Contraparte atualizada' : 'Contraparte cadastrada';
+        this.messageService.add({ severity: 'success', summary, detail: contraparte.legalName });
+        this.salvo.emit(contraparte);
+        this.visivel.set(false);
+      },
+      error: () => this.salvando.set(false),
+    });
   }
 }

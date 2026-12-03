@@ -22,7 +22,15 @@
     <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
       <div class="flex items-center gap-2 text-sm font-medium text-slate-500">
         VaR 99%
-        <i class="pi pi-info-circle text-xs" pTooltip="Valor em risco com 99% de confiança: saldo no pior 1% dos cenários ao fim do horizonte."></i>
+        <button
+          type="button"
+          class="flex h-6 w-6 cursor-help items-center justify-center rounded-full border-0 bg-transparent p-0 text-slate-500 hover:text-slate-800"
+          aria-label="O que é VaR 99%: valor em risco com 99% de confiança, o saldo no pior 1% dos cenários ao fim do horizonte."
+          pTooltip="Valor em risco com 99% de confiança: saldo no pior 1% dos cenários ao fim do horizonte."
+          tooltipEvent="both"
+        >
+          <i class="pi pi-info-circle text-xs" aria-hidden="true"></i>
+        </button>
       </div>
       <div class="valor-monetario mt-1 text-2xl font-semibold" [class.text-despesa]="s.var99 < 0">{{ s.var99 | moeda }}</div>
     </div>
@@ -33,7 +41,15 @@
     <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
       <div class="flex items-center gap-2 text-sm font-medium text-slate-500">
         Probabilidade de ruína
-        <i class="pi pi-info-circle text-xs" pTooltip="Percentual de cenários em que o caixa fica negativo no horizonte."></i>
+        <button
+          type="button"
+          class="flex h-6 w-6 cursor-help items-center justify-center rounded-full border-0 bg-transparent p-0 text-slate-500 hover:text-slate-800"
+          aria-label="O que é probabilidade de ruína: percentual de cenários em que o caixa fica negativo no horizonte."
+          pTooltip="Percentual de cenários em que o caixa fica negativo no horizonte."
+          tooltipEvent="both"
+        >
+          <i class="pi pi-info-circle text-xs" aria-hidden="true"></i>
+        </button>
       </div>
       <div class="mt-1 text-2xl font-semibold" [class.text-despesa]="s.ruinProbabilityPct >= 5" [class.text-alerta]="s.ruinProbabilityPct > 0 && s.ruinProbabilityPct < 5">
         {{ s.ruinProbabilityPct | number: '1.2-2' }}%

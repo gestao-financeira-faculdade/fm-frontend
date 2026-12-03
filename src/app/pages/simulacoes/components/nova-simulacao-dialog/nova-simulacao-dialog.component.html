@@ -12,10 +12,18 @@
     <p-message severity="error" styleClass="mb-4 w-full" [text]="erro()!" />
   }
 
-  <form [formGroup]="form" id="form-simulacao" (ngSubmit)="executar()" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+  <form #formulario [formGroup]="form" id="form-simulacao" (ngSubmit)="executar()" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <p class="legenda-obrigatorio sm:col-span-2">* Campos obrigatórios</p>
     <div class="sm:col-span-2">
-      <span class="campo-rotulo">Horizonte de projeção *</span>
-      <p-selectbutton formControlName="horizonDays" [options]="horizontes" optionLabel="label" optionValue="value" [allowEmpty]="false" />
+      <span id="sim-horizonte-rotulo" class="campo-rotulo">Horizonte de projeção *</span>
+      <p-selectbutton
+        formControlName="horizonDays"
+        [options]="horizontes"
+        optionLabel="label"
+        optionValue="value"
+        [allowEmpty]="false"
+        ariaLabelledBy="sim-horizonte-rotulo"
+      />
     </div>
 
     <div class="sm:col-span-2">
@@ -61,6 +69,6 @@
 
   <ng-template #footer>
     <p-button label="Restaurar padrão" severity="secondary" [text]="true" [disabled]="executando()" (onClick)="restaurarPadrao()" />
-    <p-button label="Executar simulação" icon="pi pi-play" (onClick)="executar()" [loading]="executando()" />
+    <p-button label="Executar simulação" icon="pi pi-play" (onClick)="formulario.requestSubmit()" [loading]="executando()" />
   </ng-template>
 </p-dialog>

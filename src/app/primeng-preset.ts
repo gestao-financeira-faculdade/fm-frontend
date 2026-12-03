@@ -7,6 +7,19 @@ import { CORES_MARCA } from './theme/colors';
 export const PrimeNgPreset = definePreset(Aura, {
   semantic: {
     primary: { ...CORES_MARCA },
+    colorScheme: {
+      light: {
+        primary: {
+          color: '{primary.600}',
+          hoverColor: '{primary.700}',
+          activeColor: '{primary.800}',
+        },
+        formField: {
+          borderColor: '{slate.500}',
+          hoverBorderColor: '{slate.600}',
+        },
+      },
+    },
   },
 });
 

@@ -12,7 +12,7 @@
     fica registrada na trilha de auditoria e não pode ser desfeita.
   </p>
 
-  <form [formGroup]="form" id="form-cancelamento" (ngSubmit)="confirmar()">
+  <form #formulario [formGroup]="form" id="form-cancelamento" (ngSubmit)="confirmar()">
     <label for="canc-motivo" class="campo-rotulo">Motivo *</label>
     <textarea pTextarea id="canc-motivo" formControlName="reason" rows="3" class="w-full" [autoResize]="true"></textarea>
     @if (form.controls.reason.touched && form.controls.reason.invalid) {
@@ -22,6 +22,6 @@
 
   <ng-template #footer>
     <p-button label="Voltar" severity="secondary" [text]="true" (onClick)="visivel.set(false)" />
-    <p-button label="Cancelar lançamento" icon="pi pi-times" severity="danger" (onClick)="confirmar()" [loading]="salvando()" />
+    <p-button label="Cancelar lançamento" icon="pi pi-times" severity="danger" (onClick)="formulario.requestSubmit()" [loading]="salvando()" />
   </ng-template>
 </p-dialog>

@@ -15,3 +15,9 @@ export interface ContraparteRequest {
   taxId?: string;
   counterpartyType: TipoContraparte;
 }
+
+export interface ContrapartePatch {
+  legalName?: string;
+  tradeName?: string;
+  active?: boolean;
+}

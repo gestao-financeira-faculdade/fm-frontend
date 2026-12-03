@@ -1,5 +1,5 @@
 <p-dialog
-  header="Nova conta financeira"
+  [header]="edicao() ? 'Editar conta financeira' : 'Nova conta financeira'"
   [visible]="visivel()"
   (visibleChange)="visivel.set($event)"
   [modal]="true"
@@ -7,7 +7,11 @@
   [style]="{ width: '32rem' }"
   [breakpoints]="{ '640px': '95vw' }"
 >
-  <form [formGroup]="form" id="form-conta" (ngSubmit)="salvar()" class="space-y-4">
+  <form #formulario [formGroup]="form" id="form-conta" (ngSubmit)="salvar()" class="space-y-4">
+    <p class="legenda-obrigatorio">* Campos obrigatórios</p>
+    @if (edicao()) {
+      <p class="m-0 text-sm text-slate-600">Tipo, saldo inicial e moeda não podem ser alterados depois do cadastro.</p>
+    }
     <div>
       <label for="conta-nome" class="campo-rotulo">Nome *</label>
       <input pInputText id="conta-nome" formControlName="name" maxlength="120" class="w-full" placeholder="Ex.: Conta Corrente Itaú" />
@@ -63,7 +67,7 @@
   </form>
 
   <ng-template #footer>
-    <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="visivel.set(false)" />
-    <p-button label="Salvar" icon="pi pi-check" (onClick)="salvar()" [loading]="salvando()" />
+    <p-button label="Voltar" severity="secondary" [text]="true" (onClick)="visivel.set(false)" />
+    <p-button label="Salvar" icon="pi pi-check" (onClick)="formulario.requestSubmit()" [loading]="salvando()" />
   </ng-template>
 </p-dialog>

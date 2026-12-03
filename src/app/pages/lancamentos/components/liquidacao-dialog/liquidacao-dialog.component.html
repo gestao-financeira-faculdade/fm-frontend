@@ -19,7 +19,9 @@
     <p-message severity="warn" styleClass="mb-4 w-full">
       <span class="text-sm">
         Este lançamento exige comprovante fiscal e ainda não possui anexo. A liquidação será recusada.
-        <a class="cursor-pointer font-semibold underline" (click)="aoIrParaAnexos()">Anexar agora</a>
+        <button type="button" class="cursor-pointer border-0 bg-transparent p-0 font-semibold text-inherit underline" (click)="aoIrParaAnexos()">
+          Anexar agora
+        </button>
       </span>
     </p-message>
   }
@@ -38,7 +40,8 @@
     </p-message>
   }
 
-  <form [formGroup]="form" id="form-liquidacao" (ngSubmit)="salvar()" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+  <form #formulario [formGroup]="form" id="form-liquidacao" (ngSubmit)="salvar()" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <p class="legenda-obrigatorio sm:col-span-2">* Campos obrigatórios</p>
     <div class="sm:col-span-2">
       <label for="liq-pago" class="campo-rotulo">Valor pago *</label>
       <p-inputnumber
@@ -87,12 +90,12 @@
   </form>
 
   <ng-template #footer>
-    <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="visivel.set(false)" />
+    <p-button label="Voltar" severity="secondary" [text]="true" (onClick)="visivel.set(false)" />
     <p-button
       [label]="parcial() ? 'Liquidar parcialmente' : 'Liquidar'"
       icon="pi pi-check"
       severity="success"
-      (onClick)="salvar()"
+      (onClick)="formulario.requestSubmit()"
       [loading]="salvando()"
     />
   </ng-template>

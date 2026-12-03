@@ -1,5 +1,5 @@
 <p-dialog
-  header="Nova contraparte"
+  [header]="edicao() ? 'Editar contraparte' : 'Nova contraparte'"
   [visible]="visivel()"
   (visibleChange)="visivel.set($event)"
   [modal]="true"
@@ -7,10 +7,20 @@
   [style]="{ width: '34rem' }"
   [breakpoints]="{ '640px': '95vw' }"
 >
-  <form [formGroup]="form" id="form-contraparte" (ngSubmit)="salvar()" class="space-y-4">
+  <form #formulario [formGroup]="form" id="form-contraparte" (ngSubmit)="salvar()" class="space-y-4">
+    <p class="legenda-obrigatorio">* Campos obrigatórios</p>
+    @if (edicao()) {
+      <p class="m-0 text-sm text-slate-600">Tipo e CPF/CNPJ não podem ser alterados depois do cadastro.</p>
+    }
     <div>
-      <span class="campo-rotulo">Tipo *</span>
-      <p-selectbutton formControlName="counterpartyType" [options]="tipos" optionLabel="label" optionValue="value" />
+      <span id="cp-tipo-rotulo" class="campo-rotulo">Tipo *</span>
+      <p-selectbutton
+        formControlName="counterpartyType"
+        [options]="tipos"
+        optionLabel="label"
+        optionValue="value"
+        ariaLabelledBy="cp-tipo-rotulo"
+      />
     </div>
 
     <div>
@@ -46,7 +56,7 @@
   </form>
 
   <ng-template #footer>
-    <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="visivel.set(false)" />
-    <p-button label="Salvar" icon="pi pi-check" (onClick)="salvar()" [loading]="salvando()" />
+    <p-button label="Voltar" severity="secondary" [text]="true" (onClick)="visivel.set(false)" />
+    <p-button label="Salvar" icon="pi pi-check" (onClick)="formulario.requestSubmit()" [loading]="salvando()" />
   </ng-template>
 </p-dialog>

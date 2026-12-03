@@ -17,3 +17,8 @@ export interface ContaFinanceiraRequest {
   initialBalance: number;
   currency: string;
 }
+
+export interface ContaFinanceiraPatch {
+  name?: string;
+  active?: boolean;
+}

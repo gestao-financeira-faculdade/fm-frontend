@@ -4,6 +4,30 @@
  */
 
 export interface paths {
+    "/v1/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar usuários com paginação
+         * @description Retorna uma página de usuários, ativos e inativos, ordenada por nome.
+         */
+        get: operations["listUsers"];
+        put?: never;
+        /**
+         * Criar usuário
+         * @description Cadastra um usuário ativo com o papel informado. A senha é armazenada com BCrypt e a criação fica registrada na trilha de auditoria, sem a senha.
+         */
+        post: operations["createUser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/simulations": {
         parameters: {
             query?: never;
@@ -536,6 +560,47 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        CreateUserRequest: {
+            /**
+             * @description Nome completo
+             * @example Maria Souza
+             */
+            fullName: string;
+            /**
+             * Format: email
+             * @description E-mail corporativo, usado no login
+             * @example maria.souza@empresa.com
+             */
+            email: string;
+            /** @description Senha inicial: 8 a 72 caracteres, com ao menos uma letra e um número */
+            password: string;
+            /**
+             * @description Papel RBAC do novo usuário
+             * @enum {string}
+             */
+            role: "ADMIN" | "ANALISTA" | "AUDITOR";
+        };
+        UserSummaryResponse: {
+            /** Format: uuid */
+            id?: string;
+            fullName?: string;
+            email?: string;
+            role?: string;
+            active?: boolean;
+        };
+        ProblemDetail: {
+            /** Format: uri */
+            type?: string;
+            title?: string;
+            /** Format: int32 */
+            status?: number;
+            detail?: string;
+            /** Format: uri */
+            instance?: string;
+            properties?: {
+                [key: string]: unknown;
+            };
+        };
         RunSimulationRequest: {
             /** Format: int32 */
             horizonDays?: number;
@@ -581,19 +646,6 @@ export interface components {
             executionTimeMs?: number;
             /** Format: date-time */
             createdAt?: string;
-        };
-        ProblemDetail: {
-            /** Format: uri */
-            type?: string;
-            title?: string;
-            /** Format: int32 */
-            status?: number;
-            detail?: string;
-            /** Format: uri */
-            instance?: string;
-            properties?: {
-                [key: string]: unknown;
-            };
         };
         CreateFinancialEntryRequest: {
             idempotencyKey?: string;
@@ -771,14 +823,6 @@ export interface components {
             refreshToken?: string;
             user?: components["schemas"]["UserSummaryResponse"];
         };
-        UserSummaryResponse: {
-            /** Format: uuid */
-            id?: string;
-            fullName?: string;
-            email?: string;
-            role?: string;
-            active?: boolean;
-        };
         LogoutRequest: {
             refreshToken?: string;
         };
@@ -945,6 +989,98 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    listUsers: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Índice da página (base 0)
+                 * @example 0
+                 */
+                page?: number;
+                /**
+                 * @description Tamanho da página (máximo 500)
+                 * @example 50
+                 */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Página retornada com sucesso */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedResult"];
+                };
+            };
+            /** @description Acesso negado (requer papel ADMIN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Dados do novo usuário */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateUserRequest"];
+            };
+        };
+        responses: {
+            /** @description Usuário criado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserSummaryResponse"];
+                };
+            };
+            /** @description Payload inválido (campos obrigatórios, formato de e-mail ou política de senha) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Acesso negado (requer papel ADMIN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description E-mail já cadastrado (DUPLICATE_USER_EMAIL) ou senha acima de 72 bytes (PASSWORD_TOO_LONG) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     runSimulation: {
         parameters: {
             query?: never;
