@@ -13,7 +13,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
 
-import { SUGESTOES_ASSISTENTE, SugestaoPergunta } from '../../constants/assistente.constants';
+import { NOME_ASSISTENTE, SUGESTOES_ASSISTENTE, SugestaoPergunta } from '../../constants/assistente.constants';
 import { ErroAssistente, MensagemChat, TurnoConversa } from '../../interfaces/assistente.interface';
 import { AssistenteChatService } from '../../services/assistente-chat.service';
 import { AuthService } from '../../services/auth.service';
@@ -40,6 +40,7 @@ export class AssistenteChatComponent implements OnInit {
   private seguirFim = true;
   private rolagemAgendada = false;
 
+  readonly nome = NOME_ASSISTENTE;
   readonly disponivel = signal(false);
   readonly limiteCaracteres = signal(2000);
   readonly aberto = signal(false);

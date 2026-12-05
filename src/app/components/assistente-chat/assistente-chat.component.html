@@ -5,8 +5,8 @@
     class="assistente-fab"
     aria-controls="assistente-painel"
     [attr.aria-expanded]="aberto()"
-    aria-label="Abrir assistente financeiro"
-    pTooltip="Assistente financeiro"
+    [attr.aria-label]="'Conversar com a ' + nome"
+    [pTooltip]="'Fale com a ' + nome"
     tooltipPosition="left"
     (click)="abrir()"
   >
@@ -20,7 +20,7 @@
     [modal]="false"
     [blockScroll]="false"
     styleClass="assistente-drawer"
-    ariaCloseLabel="Fechar assistente"
+    [ariaCloseLabel]="'Fechar conversa com a ' + nome"
     (onShow)="aoMostrar()"
     (onHide)="botaoAbrir.focus()"
   >
@@ -30,8 +30,8 @@
           <i class="pi pi-sparkles"></i>
         </span>
         <div class="min-w-0">
-          <h2 id="assistente-titulo" class="m-0 text-base font-semibold text-slate-800">Assistente financeiro</h2>
-          <p class="m-0 text-xs text-slate-500">Somente leitura. Confira números importantes.</p>
+          <h2 id="assistente-titulo" class="m-0 text-base font-semibold text-slate-800">{{ nome }}</h2>
+          <p class="m-0 text-xs text-slate-500">Sua assistente financeira</p>
         </div>
         @if (mensagens().length > 0) {
           <p-button
@@ -55,7 +55,7 @@
         class="-mx-1 flex-1 space-y-4 overflow-y-auto px-1 pb-4"
         role="log"
         aria-live="polite"
-        aria-label="Conversa com o assistente"
+        [attr.aria-label]="'Conversa com a ' + nome"
         [attr.aria-busy]="transmitindo()"
         tabindex="0"
         (scroll)="aoRolar()"
@@ -63,7 +63,7 @@
         @if (mensagens().length === 0) {
           <div class="pt-2">
             <p class="m-0 text-sm text-slate-700">
-              Olá! Posso resumir o caixa, cruzar lançamentos, comparar períodos e apontar pontos de atenção com base nos
+              Olá! Eu sou a {{ nome }}. Posso resumir o caixa, cruzar lançamentos, comparar períodos e apontar pontos de atenção com base nos
               dados do sistema.
             </p>
             <p class="mb-2 mt-4 text-xs font-medium uppercase tracking-wide text-slate-500" id="assistente-sugestoes">
@@ -96,11 +96,11 @@
                 <i class="pi pi-sparkles text-xs"></i>
               </span>
               <div class="bolha bolha-assistente">
-                <span class="sr-only">Assistente respondeu:</span>
+                <span class="sr-only">{{ nome }} respondeu:</span>
                 @if (!mensagem.texto && mensagem.estado === 'transmitindo') {
                   <span class="flex items-center gap-2 text-xs text-slate-500">
                     <span class="digitando" aria-hidden="true"><span></span><span></span><span></span></span>
-                    Consultando os dados…
+                    {{ nome }} está consultando os dados…
                   </span>
                 }
                 @if (mensagem.texto) {
@@ -138,7 +138,7 @@
       </div>
 
       <form class="border-t border-slate-200 pt-3" (submit)="$event.preventDefault(); enviar()">
-        <label for="assistente-pergunta" class="sr-only">Pergunta ao assistente</label>
+        <label for="assistente-pergunta" class="sr-only">Pergunta para a {{ nome }}</label>
         <div class="flex items-end gap-2">
           <textarea
             #campoPergunta

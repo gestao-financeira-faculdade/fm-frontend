@@ -1,5 +1,7 @@
 import { Role } from '../enums/role.enum';
 
+export const NOME_ASSISTENTE = 'Clara';
+
 export interface SugestaoPergunta {
   rotulo: string;
   pergunta: string;

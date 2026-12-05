@@ -4,6 +4,7 @@ import { jwtDecode } from 'jwt-decode';
 import { firstValueFrom, Observable, Subscriber } from 'rxjs';
 
 import { environment } from '../../environments/environment';
+import { NOME_ASSISTENTE } from '../constants/assistente.constants';
 import { semToastDeErro } from '../interceptors/http-context.tokens';
 import {
   ErroAssistente,
@@ -19,8 +20,8 @@ const MARGEM_EXPIRACAO_MS = 30_000;
 
 const MENSAGENS_POR_STATUS: Record<number, string> = {
   400: 'Não foi possível enviar a pergunta. Revise o texto e tente novamente.',
-  403: 'Seu perfil não tem acesso ao assistente.',
-  503: 'O assistente está indisponível no momento.',
+  403: `Seu perfil não tem acesso à ${NOME_ASSISTENTE}.`,
+  503: `A ${NOME_ASSISTENTE} está indisponível no momento.`,
 };
 
 @Injectable({ providedIn: 'root' })
@@ -152,7 +153,7 @@ async function erroDaResposta(resposta: Response): Promise<ErroAssistente> {
   const mensagem =
     detalhe ??
     MENSAGENS_POR_STATUS[resposta.status] ??
-    'Não foi possível falar com o assistente agora. Tente novamente.';
+    `Não foi possível falar com a ${NOME_ASSISTENTE} agora. Tente novamente.`;
   return new ErroAssistente(problema.errorCode ?? `HTTP_${resposta.status}`, mensagem);
 }
 
@@ -160,6 +161,6 @@ function normalizarErro(erro: unknown): ErroAssistente {
   if (erro instanceof ErroAssistente) return erro;
   return new ErroAssistente(
     'FALHA_REDE',
-    'Não foi possível conectar ao assistente. Verifique sua conexão e tente novamente.',
+    `Não foi possível conectar à ${NOME_ASSISTENTE}. Verifique sua conexão e tente novamente.`,
   );
 }
