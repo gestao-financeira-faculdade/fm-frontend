@@ -35,6 +35,7 @@ import { CampoAcessivelDirective } from '../directives/campo-acessivel.directive
 import { FocoPrimeiroInvalidoDirective } from '../directives/foco-primeiro-invalido.directive';
 import { PermissaoDirective } from '../directives/permissao.directive';
 import { CpfCnpjPipe } from '../pipes/cpf-cnpj.pipe';
+import { MarkdownPipe } from '../pipes/markdown.pipe';
 import { MoedaPipe } from '../pipes/moeda.pipe';
 import { TamanhoArquivoPipe } from '../pipes/tamanho-arquivo.pipe';
 import { ConeIncertezaChartComponent } from './components/cone-incerteza-chart/cone-incerteza-chart.component';
@@ -86,6 +87,7 @@ const DECLARACOES = [
   CampoAcessivelDirective,
   FocoPrimeiroInvalidoDirective,
   MoedaPipe,
+  MarkdownPipe,
   CpfCnpjPipe,
   TamanhoArquivoPipe,
 ];

@@ -1,0 +1,178 @@
+@if (disponivel()) {
+  <button
+    #botaoAbrir
+    type="button"
+    class="assistente-fab"
+    aria-controls="assistente-painel"
+    [attr.aria-expanded]="aberto()"
+    [attr.aria-label]="'Conversar com a ' + nome"
+    [pTooltip]="'Fale com a ' + nome"
+    tooltipPosition="left"
+    (click)="abrir()"
+  >
+    <i class="pi pi-sparkles text-xl" aria-hidden="true"></i>
+  </button>
+
+  <p-drawer
+    [visible]="aberto()"
+    (visibleChange)="aberto.set($event)"
+    position="right"
+    [modal]="false"
+    [blockScroll]="false"
+    styleClass="assistente-drawer"
+    [ariaCloseLabel]="'Fechar conversa com a ' + nome"
+    (onShow)="aoMostrar()"
+    (onHide)="botaoAbrir.focus()"
+  >
+    <ng-template #header>
+      <div class="flex min-w-0 flex-1 items-center gap-3">
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-marca-100 text-marca-700" aria-hidden="true">
+          <i class="pi pi-sparkles"></i>
+        </span>
+        <div class="min-w-0">
+          <h2 id="assistente-titulo" class="m-0 text-base font-semibold text-slate-800">{{ nome }}</h2>
+          <p class="m-0 text-xs text-slate-500">Sua assistente financeira</p>
+        </div>
+        @if (mensagens().length > 0) {
+          <p-button
+            class="ml-auto"
+            icon="pi pi-trash"
+            [text]="true"
+            severity="secondary"
+            size="small"
+            ariaLabel="Limpar conversa"
+            pTooltip="Limpar conversa"
+            tooltipPosition="bottom"
+            (onClick)="limparConversa()"
+          />
+        }
+      </div>
+    </ng-template>
+
+    <section id="assistente-painel" class="flex h-full flex-col" aria-labelledby="assistente-titulo">
+      <div
+        #areaMensagens
+        class="-mx-1 flex-1 space-y-4 overflow-y-auto px-1 pb-4"
+        role="log"
+        aria-live="polite"
+        [attr.aria-label]="'Conversa com a ' + nome"
+        [attr.aria-busy]="transmitindo()"
+        tabindex="0"
+        (scroll)="aoRolar()"
+      >
+        @if (mensagens().length === 0) {
+          <div class="pt-2">
+            <p class="m-0 text-sm text-slate-700">
+              Olá! Eu sou a {{ nome }}. Posso resumir o caixa, cruzar lançamentos, comparar períodos e apontar pontos de atenção com base nos
+              dados do sistema.
+            </p>
+            <p class="mb-2 mt-4 text-xs font-medium uppercase tracking-wide text-slate-500" id="assistente-sugestoes">
+              Sugestões
+            </p>
+            <ul class="m-0 grid list-none gap-2 p-0" aria-labelledby="assistente-sugestoes">
+              @for (sugestao of sugestoes(); track sugestao.rotulo) {
+                <li>
+                  <button type="button" class="assistente-sugestao" (click)="usarSugestao(sugestao)">
+                    <span class="block text-sm font-medium text-slate-800">{{ sugestao.rotulo }}</span>
+                    <span class="block text-xs text-slate-500">{{ sugestao.pergunta }}</span>
+                  </button>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+
+        @for (mensagem of mensagens(); track mensagem.id) {
+          @if (mensagem.papel === 'USER') {
+            <div class="flex justify-end">
+              <div class="bolha bolha-usuario">
+                <span class="sr-only">Você disse:</span>
+                {{ mensagem.texto }}
+              </div>
+            </div>
+          } @else {
+            <div class="flex items-start gap-2">
+              <span class="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-marca-100 text-marca-700" aria-hidden="true">
+                <i class="pi pi-sparkles text-xs"></i>
+              </span>
+              <div class="bolha bolha-assistente">
+                <span class="sr-only">{{ nome }} respondeu:</span>
+                @if (!mensagem.texto && mensagem.estado === 'transmitindo') {
+                  <span class="flex items-center gap-2 text-xs text-slate-500">
+                    <span class="digitando" aria-hidden="true"><span></span><span></span><span></span></span>
+                    {{ nome }} está consultando os dados…
+                  </span>
+                }
+                @if (mensagem.texto) {
+                  <div
+                    class="markdown"
+                    [class.transmitindo]="mensagem.estado === 'transmitindo'"
+                    [innerHTML]="mensagem.texto | markdown: mensagem.estado === 'transmitindo'"
+                  ></div>
+                }
+                @if (mensagem.estado === 'interrompida') {
+                  <p class="m-0 mt-2 flex items-center gap-1 text-xs text-slate-500">
+                    <i class="pi pi-stop-circle" aria-hidden="true"></i>
+                    Resposta interrompida.
+                  </p>
+                }
+                @if (mensagem.estado === 'erro') {
+                  <div class="mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-red-50 p-2 text-xs text-red-800" role="alert">
+                    <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+                    <span class="min-w-0 flex-1">{{ mensagem.erro }}</span>
+                    <p-button
+                      label="Tentar de novo"
+                      icon="pi pi-refresh"
+                      size="small"
+                      [text]="true"
+                      severity="danger"
+                      [disabled]="transmitindo()"
+                      (onClick)="tentarNovamente(mensagem)"
+                    />
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        }
+      </div>
+
+      <form class="border-t border-slate-200 pt-3" (submit)="$event.preventDefault(); enviar()">
+        <label for="assistente-pergunta" class="sr-only">Pergunta para a {{ nome }}</label>
+        <div class="flex items-end gap-2">
+          <textarea
+            #campoPergunta
+            id="assistente-pergunta"
+            name="pergunta"
+            pTextarea
+            [autoResize]="true"
+            rows="1"
+            class="max-h-40 min-h-[2.5rem] w-full resize-none !text-sm"
+            placeholder="Pergunte sobre caixa, lançamentos ou riscos"
+            [attr.maxlength]="limiteCaracteres()"
+            aria-describedby="assistente-dica"
+            [ngModel]="rascunho()"
+            (ngModelChange)="rascunho.set($event)"
+            (keydown)="aoDigitar($event)"
+          ></textarea>
+          @if (transmitindo()) {
+            <p-button
+              icon="pi pi-stop"
+              severity="secondary"
+              ariaLabel="Parar resposta"
+              pTooltip="Parar"
+              tooltipPosition="top"
+              (onClick)="parar()"
+            />
+          } @else {
+            <p-button type="submit" icon="pi pi-send" ariaLabel="Enviar pergunta" [disabled]="!podeEnviar()" />
+          }
+        </div>
+        <div id="assistente-dica" class="mt-1 flex justify-between gap-2 text-xs text-slate-500">
+          <span>Enter envia. Shift+Enter quebra a linha.</span>
+          <span aria-live="off">{{ rascunho().length }}/{{ limiteCaracteres() }}</span>
+        </div>
+      </form>
+    </section>
+  </p-drawer>
+}
